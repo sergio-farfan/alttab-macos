@@ -1,4 +1,16 @@
 #!/usr/bin/env bash
+# =============================================================================
+#  Title        : Build and install script
+#  File         : build.sh
+#  Description  : Builds, installs, runs or removes the AltTab app with xcodebuild
+#  Author       : Sergio Farfan <sergio.farfan@gmail.com>
+#  Version      : 1.3.3
+#  Created      : 2026-03-17
+#  Updated      : 2026-12-04
+#  License      : MIT (see LICENSE)
+#  Repository   : https://github.com/sergio-farfan/alttab-macos
+#  Runtime      : Bash
+# =============================================================================
 set -euo pipefail
 
 APP_NAME="AltTab"

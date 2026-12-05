@@ -1,4 +1,16 @@
 // swift-tools-version:5.9
+// ============================================================================
+//  Title        : Core test manifest
+//  File         : Package.swift
+//  Description  : SwiftPM manifest that builds the pure-logic AltTabCore for unit tests
+//  Author       : Sergio Farfan <sergio.farfan@gmail.com>
+//  Version      : 1.3.3
+//  Created      : 2026-07-01
+//  Updated      : 2026-12-04
+//  License      : MIT (see LICENSE)
+//  Repository   : https://github.com/sergio-farfan/alttab-macos
+//  Runtime      : Swift
+// ============================================================================
 //
 // SPM manifest used ONLY to unit-test the pure-logic core with `swift test`.
 // The `sources:` allow-list below is the authoritative set of files compiled

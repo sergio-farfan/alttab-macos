@@ -1,4 +1,16 @@
 #!/usr/bin/env bash
+# =============================================================================
+#  Title        : DMG packaging script
+#  File         : scripts/package-dmg.sh
+#  Description  : Builds a universal Release app, optionally signs it, and packages a DMG with checksum
+#  Author       : Sergio Farfan <sergio.farfan@gmail.com>
+#  Version      : 1.3.3
+#  Created      : 2026-06-30
+#  Updated      : 2026-12-04
+#  License      : MIT (see LICENSE)
+#  Repository   : https://github.com/sergio-farfan/alttab-macos
+#  Runtime      : Bash
+# =============================================================================
 set -euo pipefail
 
 # Build a universal Release AltTab.app, stamp the version, optionally code-sign

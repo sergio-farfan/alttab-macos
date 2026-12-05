@@ -1,4 +1,16 @@
 #!/usr/bin/env bash
+# =============================================================================
+#  Title        : Changelog section extractor
+#  File         : scripts/changelog-section.sh
+#  Description  : Prints the CHANGELOG.md section for a given version
+#  Author       : Sergio Farfan <sergio.farfan@gmail.com>
+#  Version      : 1.3.3
+#  Created      : 2026-06-30
+#  Updated      : 2026-12-04
+#  License      : MIT (see LICENSE)
+#  Repository   : https://github.com/sergio-farfan/alttab-macos
+#  Runtime      : Bash
+# =============================================================================
 set -euo pipefail
 
 # Print the CHANGELOG.md section body for a given version (Keep a Changelog
