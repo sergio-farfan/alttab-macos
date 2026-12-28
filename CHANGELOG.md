@@ -5,6 +5,12 @@ All notable changes to AltTab will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Shortcut** (status menu): choose **Option-Tab** (still the default) or **Command-Tab**, which replaces the macOS app switcher. The choice is remembered and applies at once, no relaunch. No system setting is changed: the event tap swallows Command-Tab before the Dock sees it, so the macOS switcher returns when you go back to Option-Tab or quit AltTab. While a Command-Tab session is open, other keys are held back, so ⌘Q or ⌘W cannot reach the app behind the panel.
+
 ## [1.3.3] - 2026-09-19
 
 ### Added

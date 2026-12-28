@@ -26,7 +26,7 @@
   <img src="Screenshots/menu.png" alt="AltTab menu bar menu" width="320">
 </p>
 
-macOS Cmd-Tab switches between *applications*. AltTab switches between *windows* — just like Alt-Tab on Windows. Hold Option, tap Tab to see every open window as a thumbnail, cycle through them, and release to switch.
+macOS Cmd-Tab switches between *applications*. AltTab switches between *windows* — just like Alt-Tab on Windows. Hold Option, tap Tab to see every open window as a thumbnail, cycle through them, and release to switch. Prefer the Cmd-Tab habit? One menu setting makes AltTab answer to Cmd-Tab instead of the macOS switcher.
 
 ## Download
 
@@ -63,6 +63,7 @@ If you want extensive customization, use lwouis/alttab. If you want something sm
 - **Option-Tab** to activate, cycle with Tab, confirm on release
 - **Shift-Tab** / Arrow keys to navigate in reverse — and **Option-Shift-Tab** opens the switcher already cycling backward, anchored on the least-recently-used window (new in 1.3.2)
 - **Escape** to cancel without switching
+- **Choice of shortcut** — Option-Tab (default), or Command-Tab in place of the macOS app switcher, from the **Shortcut** menu
 - **Instant response** — the window list is kept warm by a debounced background refresh between invocations, window-raise runs off the main thread, and app icons are cached, so the switcher appears immediately with fresh contents even after hours of idle (1.3.2)
 - Window titles via Accessibility API — works for all apps without Screen Recording permission
 - App icon display with graceful fallback (no Screen Recording prompt on macOS 15+)
@@ -74,7 +75,7 @@ If you want extensive customization, use lwouis/alttab. If you want something sm
 - Menu bar utility — no Dock icon, no clutter
 - Launch at Login support (macOS 13+ SMAppService)
 - Zero dependencies — pure Swift + AppKit
-- ~2,700 lines of code, single-purpose, auditable (83 unit tests on the pure-logic core)
+- ~2,700 lines of code, single-purpose, auditable (97 unit tests on the pure-logic core)
 
 ## Build from source
 
@@ -174,9 +175,17 @@ open ~/Applications/AltTab.app   # or /Applications — grant again when prompte
 | <kbd>Enter</kbd> | Confirm selection |
 | Click thumbnail | Select and switch |
 
+### Use Command-Tab instead
+
+In the menu bar menu, choose **Shortcut → Command-Tab**. It applies at once, is remembered across restarts, and every shortcut above then uses <kbd>Command</kbd> in place of <kbd>Option</kbd>. Choose **Option-Tab** to go back.
+
+- No macOS setting is changed: the macOS app switcher returns as soon as you go back to Option-Tab or quit AltTab.
+- While the switcher is open, other keys are held back, so <kbd>⌘Q</kbd> or <kbd>⌘W</kbd> cannot quit or close the app behind it.
+- While an app has Secure Keyboard Entry on (a focused password field, or that option in Terminal), macOS hides key presses from other apps. AltTab does not see Command-Tab then, and the macOS switcher opens instead.
+
 ## How It Works
 
-AltTab installs a **CGEvent tap** at the session level to intercept keyboard events globally. A 3-state machine (idle → active → idle) tracks Option hold/release and Tab presses. The event tap includes retry logic with exponential backoff to handle the case where the Accessibility subsystem isn't ready at login time. Window enumeration combines `CGWindowListCopyWindowInfo` (on-screen windows) with `AXUIElement` queries (minimized windows). Window titles are read via `AXUIElement` (`kAXTitleAttribute`), which only requires Accessibility permission — no Screen Recording needed. MRU order is maintained via `NSWorkspace` activation notifications and per-app `AXObserver` callbacks that track focused-window changes — including intra-app switches like Cmd-\`. Between invocations, those same events schedule a debounced, rate-limited background re-gather, so the cached window list the switcher opens from is never stale — even on the first Option-Tab after hours of idle.
+AltTab installs a **CGEvent tap** at the session level to intercept keyboard events globally. A 3-state machine (idle → active → idle) tracks the hold and release of the shortcut's modifier (Option or Command) and Tab presses. With Command-Tab selected, the tap swallows the key before the Dock sees it, which is what keeps the macOS switcher closed. The event tap includes retry logic with exponential backoff to handle the case where the Accessibility subsystem isn't ready at login time. Window enumeration combines `CGWindowListCopyWindowInfo` (on-screen windows) with `AXUIElement` queries (minimized windows). Window titles are read via `AXUIElement` (`kAXTitleAttribute`), which only requires Accessibility permission — no Screen Recording needed. MRU order is maintained via `NSWorkspace` activation notifications and per-app `AXObserver` callbacks that track focused-window changes — including intra-app switches like Cmd-\`. Between invocations, those same events schedule a debounced, rate-limited background re-gather, so the cached window list the switcher opens from is never stale — even on the first Option-Tab after hours of idle.
 
 The switcher UI is a **non-activating NSPanel** (`.nonactivatingPanel` style mask) so it floats above all windows without stealing focus. App icons are displayed for each window, served from an in-memory cache (prewarmed at launch) so the panel paints immediately instead of resolving each icon through LaunchServices on the fly. Window activation uses `AXUIElement` to raise the specific window and unminimize if needed; that synchronous AX IPC runs on a background queue with a bounded messaging timeout, so a slow target app can't block the main thread (and stall the switcher).
 
@@ -187,7 +196,8 @@ AltTab/AltTab/
 ├── main.swift                  # App entry point — wires NSApp delegate manually
 ├── AppDelegate.swift           # Lifecycle, menu bar status item, orchestration, session epochs
 ├── HotkeyManager.swift         # CGEvent tap plumbing; decodes events for the state machine
-├── SwitcherStateMachine.swift  # Pure Option-Tab session state machine (unit-tested)
+├── SwitcherStateMachine.swift  # Pure switcher session state machine (unit-tested)
+├── SwitcherShortcut.swift      # Pure Shortcut preference: Option-Tab or Command-Tab (unit-tested)
 ├── SwitcherSelection.swift     # Pure per-session selection: initial anchor, cycling, reconcile (unit-tested)
 ├── WindowModel.swift           # CGWindowList + concurrent AX pass per app, warm cache + async refresh
 ├── MRUOrder.swift              # Pure MRU ordering (unit-tested)
@@ -198,7 +208,7 @@ AltTab/AltTab/
 ├── ThumbnailView.swift         # Individual window cell (preview/icon + title + app name)
 ├── WindowActivator.swift       # AXUIElement window raise / unminimize (off-main, bounded timeout)
 ├── PermissionManager.swift     # Accessibility polling; Screen Recording preflight/request
-└── PreferencesMenu.swift       # Status bar menu (Launch at Login, Appearance, Background, Window Previews, Quit)
+└── PreferencesMenu.swift       # Status bar menu (Launch at Login, Shortcut, Appearance, Background, Window Previews, Quit)
 ```
 
 ## Uninstall

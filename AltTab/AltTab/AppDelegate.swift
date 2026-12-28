@@ -5,7 +5,7 @@
 //  Application lifecycle and orchestration. Sets up the menu bar status item,
 //  manages permissions, and coordinates the hotkey manager, window model,
 //  preview capture, and switcher panel. Implements HotkeyDelegate to respond
-//  to Option-Tab state machine transitions. Activation shows the cached
+//  to switcher state machine transitions. Activation shows the cached
 //  window list instantly, then reconciles against a fresh gather off the
 //  main thread; async completions are guarded by a session epoch so a stale
 //  refresh or preview can never touch a newer switcher session.
@@ -56,7 +56,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, HotkeyDelegate {
         switcherPanel.onWindowClicked = { [weak self] index in
             guard let self = self, self.switcherActive, index < self.currentWindows.count else { return }
             self.selection.select(index: index)
-            // Option may still be held — end the tap session so its release
+            // The modifier may still be held — end the tap session so its release
             // doesn't re-confirm and Tab can start a fresh session.
             self.hotkeyManager.cancelSession()
             self.hotkeyDidConfirm()
@@ -64,6 +64,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, HotkeyDelegate {
 
         hotkeyManager = HotkeyManager()
         hotkeyManager.delegate = self
+        preferencesMenu.onShortcutChanged = { [weak self] shortcut in
+            self?.hotkeyManager.setShortcut(shortcut)
+        }
 
         if AXIsProcessTrusted() {
             hotkeyManager.start()

@@ -42,7 +42,8 @@ let package = Package(
                 "AltTab.entitlements",
             ],
             sources: ["MRUOrder.swift", "SwitcherStateMachine.swift", "SwitcherSelection.swift",
-                      "WCAGContrast.swift", "GatherMerge.swift", "Debouncer.swift", "GlassStrength.swift"]
+                      "WCAGContrast.swift", "GatherMerge.swift", "Debouncer.swift", "GlassStrength.swift",
+                      "SwitcherShortcut.swift"]
         ),
         .testTarget(
             name: "AltTabCoreTests",

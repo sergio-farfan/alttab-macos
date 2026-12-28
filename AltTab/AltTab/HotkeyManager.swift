@@ -3,7 +3,7 @@
 //  AltTab — Windows-style Window Switcher for macOS
 //
 //  Global hotkey detection via a CGEvent tap installed at the session level.
-//  Event decoding lives here; the Option-Tab session state lives in
+//  Event decoding lives here; the switcher session state lives in
 //  SwitcherStateMachine (pure and unit-tested). The CGEvent callback is a C
 //  function pointer bridged to Swift via Unmanaged<HotkeyManager>. Only
 //  keyDown events are swallowed; flagsChanged is always passed through to
@@ -23,7 +23,7 @@ import Carbon.HIToolbox
 // MARK: - Delegate Protocol
 
 protocol HotkeyDelegate: AnyObject {
-    /// `reverse` is true when the session opened with Option+Shift+Tab —
+    /// `reverse` is true when the session opened with Shift held —
     /// the initial selection anchors at the list tail instead of slot 1.
     func hotkeyDidActivate(reverse: Bool)
     func hotkeyDidCycleNext()
@@ -36,9 +36,16 @@ protocol HotkeyDelegate: AnyObject {
 
 final class HotkeyManager {
 
+    /// UserDefaults key for the trigger: absent/"option" or "command".
+    static let shortcutDefaultsKey = "SwitcherShortcut"
+
+    static func storedShortcut() -> SwitcherShortcut {
+        SwitcherShortcut.resolve(UserDefaults.standard.string(forKey: shortcutDefaultsKey))
+    }
+
     weak var delegate: HotkeyDelegate?
 
-    private var stateMachine = SwitcherStateMachine()
+    private var stateMachine = SwitcherStateMachine(shortcut: HotkeyManager.storedShortcut())
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var reEnableTimer: Timer?
@@ -99,6 +106,11 @@ final class HotkeyManager {
         stateMachine.cancelSession()
     }
 
+    /// Applies a new trigger without reinstalling the tap. Main thread only.
+    func setShortcut(_ shortcut: SwitcherShortcut) {
+        dispatch(stateMachine.setShortcut(shortcut))
+    }
+
     // MARK: - Event Tap
 
     @discardableResult
@@ -128,7 +140,7 @@ final class HotkeyManager {
     }
 
     /// The system can disable our tap if the callback takes too long. Poll to re-enable.
-    /// If the tap was disabled while the switcher was active, we missed the Option release —
+    /// If the tap was disabled while the switcher was active, we missed the modifier release —
     /// force-cancel to prevent the panel from sticking.
     private func startReEnablePolling() {
         reEnableTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
@@ -147,7 +159,7 @@ final class HotkeyManager {
             if !CGEvent.tapIsEnabled(tap: tap) {
                 NSLog("AltTab: Event tap was disabled by system, re-enabling.")
                 CGEvent.tapEnable(tap: tap, enable: true)
-                // If we were active, we missed the Option release — force cancel
+                // If we were active, we missed the modifier release — force cancel
                 self.dispatch(self.stateMachine.handleTapDisabled())
             }
         }
@@ -169,14 +181,13 @@ final class HotkeyManager {
         switch type {
         case .flagsChanged:
             // NEVER swallow flagsChanged — always pass through
-            dispatch(stateMachine.handleFlagsChanged(optionDown: event.flags.contains(.maskAlternate)))
+            dispatch(stateMachine.handleFlagsChanged(flags: event.flags))
             return Unmanaged.passUnretained(event)
 
         case .keyDown:
             let (action, swallow) = stateMachine.handleKeyDown(
                 keyCode: Int(event.getIntegerValueField(.keyboardEventKeycode)),
-                optionDown: event.flags.contains(.maskAlternate),
-                shiftDown: event.flags.contains(.maskShift)
+                flags: event.flags
             )
             dispatch(action)
             return swallow ? nil : Unmanaged.passUnretained(event)

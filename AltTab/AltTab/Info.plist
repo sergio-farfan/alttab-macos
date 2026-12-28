@@ -23,7 +23,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAccessibilityUsageDescription</key>
-	<string>AltTab needs Accessibility access to detect the Option-Tab hotkey and manage window focus.</string>
+	<string>AltTab needs Accessibility access to detect the switcher shortcut and manage window focus.</string>
 	<key>NSMainNibFile</key>
 	<string></string>
 	<key>NSPrincipalClass</key>

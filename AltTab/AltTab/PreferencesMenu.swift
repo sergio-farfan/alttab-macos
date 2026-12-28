@@ -3,7 +3,8 @@
 //  AltTab — Windows-style Window Switcher for macOS
 //
 //  Status bar dropdown menu with "Launch at Login" toggle (via SMAppService
-//  on macOS 13+), "Appearance" submenu (System / Light / Dark switcher
+//  on macOS 13+), "Shortcut" submenu (Option-Tab, or Command-Tab in place of
+//  the macOS app switcher), "Appearance" submenu (System / Light / Dark switcher
 //  theme override), "Background" submenu (Solid / Transparent / Liquid
 //  Glass on macOS 26+), "Show Window Previews" toggle (ScreenCaptureKit
 //  previews, macOS 14+, requires Screen Recording), About dialog, and Quit.
@@ -22,6 +23,9 @@ final class PreferencesMenu {
 
     let menu: NSMenu
 
+    /// Called when the user picks a different trigger shortcut.
+    var onShortcutChanged: ((SwitcherShortcut) -> Void)?
+
     /// The "Glass Strength" submenu's parent item — greyed out unless the
     /// Background is Liquid Glass, which is the only style it affects.
     private var glassStrengthItem: NSMenuItem?
@@ -38,6 +42,20 @@ final class PreferencesMenu {
         launchItem.target = self
         launchItem.state = Self.isLaunchAtLoginEnabled ? .on : .off
         menu.addItem(launchItem)
+
+        let shortcutItem = NSMenuItem(title: "Shortcut", action: nil, keyEquivalent: "")
+        let shortcutMenu = NSMenu()
+        for shortcut in SwitcherShortcut.allCases {
+            let item = NSMenuItem(title: shortcut.title,
+                                  action: #selector(selectShortcut(_:)),
+                                  keyEquivalent: "")
+            item.target = self
+            item.representedObject = shortcut.rawValue
+            shortcutMenu.addItem(item)
+        }
+        shortcutItem.submenu = shortcutMenu
+        menu.addItem(shortcutItem)
+        refreshShortcutChecks(in: shortcutMenu)
 
         let appearanceItem = NSMenuItem(title: "Appearance", action: nil, keyEquivalent: "")
         let appearanceMenu = NSMenu()
@@ -140,6 +158,28 @@ final class PreferencesMenu {
                 alert.informativeText = error.localizedDescription
                 alert.runModal()
             }
+        }
+    }
+
+    // MARK: - Shortcut
+
+    @objc private func selectShortcut(_ sender: NSMenuItem) {
+        let shortcut = SwitcherShortcut.resolve(sender.representedObject as? String)
+        if shortcut == SwitcherShortcut.defaultShortcut {
+            UserDefaults.standard.removeObject(forKey: HotkeyManager.shortcutDefaultsKey)
+        } else {
+            UserDefaults.standard.set(shortcut.rawValue, forKey: HotkeyManager.shortcutDefaultsKey)
+        }
+        if let menu = sender.menu {
+            refreshShortcutChecks(in: menu)
+        }
+        onShortcutChanged?(shortcut)
+    }
+
+    private func refreshShortcutChecks(in menu: NSMenu) {
+        let current = HotkeyManager.storedShortcut()
+        for item in menu.items {
+            item.state = ((item.representedObject as? String) == current.rawValue) ? .on : .off
         }
     }
 
