@@ -4,9 +4,9 @@
 //  File         : Package.swift
 //  Description  : SwiftPM manifest that builds the pure-logic AltTabCore for unit tests
 //  Author       : Sergio Farfan <sergio.farfan@gmail.com>
-//  Version      : 1.3.3
+//  Version      : 1.4.0
 //  Created      : 2026-07-01
-//  Updated      : 2026-12-04
+//  Updated      : 2026-12-27
 //  License      : MIT (see LICENSE)
 //  Repository   : https://github.com/sergio-farfan/alttab-macos
 //  Runtime      : Swift

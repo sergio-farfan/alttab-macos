@@ -12,8 +12,8 @@
 //  Accessibility subsystem isn't ready at login time.
 //
 //  Author:  Sergio Farfan <sergio.farfan@gmail.com>
-//  Version: 1.2.0
-//  Date:    2026-07-01
+//  Version: 1.4.0
+//  Date:    2026-12-27
 //  License: MIT
 //
 

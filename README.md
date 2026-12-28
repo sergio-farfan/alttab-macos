@@ -51,7 +51,7 @@ Prefer to build it yourself? See [Build from source](#build-from-source).
 
 [`lwouis/alttab`](https://github.com/lwouis/alttab) is the feature-rich, highly configurable incumbent. This project is the deliberately minimal alternative:
 
-- **Tiny and auditable** — ~2,700 lines of pure Swift + AppKit, single purpose.
+- **Tiny and auditable** — ~3,000 lines of pure Swift + AppKit, single purpose.
 - **Zero dependencies** — no packages, no frameworks bundled.
 - **No Screen Recording permission** — titles via the Accessibility API, app icons instead of live thumbnails (avoids the recurring macOS 15 recording prompt). Live window previews are available as a strictly opt-in toggle on macOS 14+.
 - **Windows-style Option-Tab** semantics with menu-bar-only footprint (no Dock icon).
@@ -75,7 +75,7 @@ If you want extensive customization, use lwouis/alttab. If you want something sm
 - Menu bar utility — no Dock icon, no clutter
 - Launch at Login support (macOS 13+ SMAppService)
 - Zero dependencies — pure Swift + AppKit
-- ~2,700 lines of code, single-purpose, auditable (97 unit tests on the pure-logic core)
+- ~3,000 lines of code, single-purpose, auditable (97 unit tests on the pure-logic core)
 
 ## Build from source
 
