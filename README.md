@@ -23,7 +23,7 @@
   <em>One Option-Tab: every open window, most-recent first, on the screen where your mouse is.</em>
 </p>
 <p align="center">
-  <img src="Screenshots/menu.png" alt="AltTab menu bar menu" width="320">
+  <img src="Screenshots/menu.png" alt="AltTab menu bar menu with the Shortcut submenu open: Option-Tab or Command-Tab" width="588">
 </p>
 
 macOS Cmd-Tab switches between *applications*. AltTab switches between *windows* — just like Alt-Tab on Windows. Hold Option, tap Tab to see every open window as a thumbnail, cycle through them, and release to switch. Prefer the Cmd-Tab habit? One menu setting makes AltTab answer to Cmd-Tab instead of the macOS switcher.
